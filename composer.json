@@ -1,0 +1,31 @@
+{
+  "name": "zanhosting/zantotp",
+  "description": "RFC 6238 time-based one-time passwords for PHP, with otpauth URIs and QR codes.",
+  "homepage": "https://zanhosting.com/",
+  "type": "library",
+  "license": "Apache-2.0",
+  "authors": [
+    {
+      "name": "ZanHosting Corporation",
+      "homepage": "https://zanhosting.com/"
+    }
+  ],
+  "require": {
+    "php": ">=8.5",
+    "ext-hash": "*",
+    "zanhosting/zanqr": "^0.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "ZanHosting\\ZanTotp\\": ""
+    }
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "0.1.x-dev"
+    }
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

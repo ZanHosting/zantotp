@@ -1,0 +1,55 @@
+# zantotp
+
+`zantotp` is a PHP library implementing RFC 6238 Time-based One-Time Passwords (TOTP) for authenticator-app two-factor authentication. Use it in PHP applications that enroll users with authenticator apps and verify one-time codes. It supports SHA-1, SHA-256 (default), and SHA-512, configurable code lengths and time steps, clock-drift tolerance during verification, Base32 secret generation, `otpauth://` provisioning URIs, and inline SVG QR codes.
+
+## Installation
+
+```sh
+composer require zanhosting/zantotp
+```
+
+Requires PHP 8.5 or newer with the `hash` extension.
+
+## Usage
+
+### Generate a secret, code, and verify it
+
+```php
+use ZanHosting\ZanTotp\ZanTotp;
+use ZanHosting\ZanTotp\_enum\TotpAlgorithm;
+
+$totp = new ZanTotp(
+    algorithm: TotpAlgorithm::SHA256,
+    codeLen: 6,
+    timeStep: 30,
+);
+
+$secret = $totp->generateSecret();
+$code = $totp->generateCode(secret: $secret);
+$valid = $totp->verifyCode(code: $code, secret: $secret, tolerance: 1);
+```
+
+`generateCode()` also accepts an optional `timestamp` (a Unix timestamp in seconds, defaulting to the current time) so you can check a code at a specific moment, and `base32Input` (`true` by default when `$secret` is a Base32 string; pass `false` for raw bytes). `verifyCode()` and `getProvisioningUri()` accept the same `base32Input` parameter.
+
+### Build a provisioning URI and QR code SVG
+
+```php
+$uri = $totp->getProvisioningUri(
+    secret: $secret,
+    accountName: 'alice@example.com',
+    issuer: 'Example App',
+);
+
+$svg = $totp->getQRCode(provisioningUri: $uri);
+```
+
+## Main components
+
+- `ZanTotp`: Generates secrets (`generateSecret()`), creates and verifies codes (`generateCode()` and `verifyCode()`), builds provisioning URIs (`getProvisioningUri()`), and renders enrollment QR codes (`getQRCode()`).
+- `_enum\TotpAlgorithm`: Enum selecting SHA-1, SHA-256, or SHA-512.
+
+## Security, contributing, and license
+
+- **Security:** To report a vulnerability privately, follow the instructions in [SECURITY.md](SECURITY.md).
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- **License:** Licensed under the [Apache License 2.0](LICENSE).
