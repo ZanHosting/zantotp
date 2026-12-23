@@ -12,7 +12,7 @@ Requires PHP 8.5 or newer with the `hash` extension.
 
 ## Usage
 
-### Generate a secret, code, and verify it
+### Generating and verifying codes
 
 ```php
 use ZanHosting\ZanTotp\ZanTotp;
@@ -31,7 +31,7 @@ $valid = $totp->verifyCode(code: $code, secret: $secret, tolerance: 1);
 
 `generateCode()` also accepts an optional `timestamp` (a Unix timestamp in seconds, defaulting to the current time) so you can check a code at a specific moment, and `base32Input` (`true` by default when `$secret` is a Base32 string; pass `false` for raw bytes). `verifyCode()` and `getProvisioningUri()` accept the same `base32Input` parameter.
 
-### Build a provisioning URI and QR code SVG
+### Building a provisioning URI and QR code
 
 ```php
 $uri = $totp->getProvisioningUri(

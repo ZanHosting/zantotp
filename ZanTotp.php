@@ -340,7 +340,7 @@ final class ZanTotp
         $data = strtoupper($data);
         $data = rtrim($data, '=');
         $decoded = '';
-        // Five bits a character; a byte is written whenever eight are held, and the bits left at the end are padding.
+        // Accumulate 5 bits per character; emit a byte whenever 8 bits are ready and discard trailing padding bits.
         $buffer = 0;
         $bufferedBits = 0;
 

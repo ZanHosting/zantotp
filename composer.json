@@ -1,6 +1,6 @@
 {
   "name": "zanhosting/zantotp",
-  "description": "RFC 6238 time-based one-time passwords for PHP, with otpauth URIs and QR codes.",
+  "description": "RFC 6238 time-based one-time passwords (TOTP) for PHP with otpauth URIs and SVG QR codes.",
   "homepage": "https://zanhosting.com/",
   "type": "library",
   "license": "Apache-2.0",
