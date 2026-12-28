@@ -8,6 +8,14 @@
 composer require zanhosting/zantotp
 ```
 
+ZanHosting's PHP libraries are released together under one version number, and libraries that use each other must have the same version. Update them all at once, because Composer can leave a library unchanged when you name only that one:
+
+```sh
+composer update "zanhosting/*"
+```
+
+Versions follow [Calendar Versioning](https://calver.org) as year, month, and count: `2026.12.0` is the first version of December 2026. Code that works with one version keeps working with every later version of the same year, unless a security fix makes a change unavoidable. Anything marked `@internal` can change in any version.
+
 Requires PHP 8.5 or newer with the `hash` extension.
 
 ## Usage
@@ -20,13 +28,13 @@ use ZanHosting\ZanTotp\_enum\TotpAlgorithm;
 
 $totp = new ZanTotp(
     algorithm: TotpAlgorithm::SHA256,
-    codeLen: 6,
+    codeLength: 6,
     timeStep: 30,
 );
 
 $secret = $totp->generateSecret();
 $code = $totp->generateCode(secret: $secret);
-$valid = $totp->verifyCode(code: $code, secret: $secret, tolerance: 1);
+$valid = $totp->verifyCode(code: $code, secret: $secret, toleranceSteps: 1);
 ```
 
 `generateCode()` also accepts an optional `timestamp` (a Unix timestamp in seconds, defaulting to the current time) so you can check a code at a specific moment, and `base32Input` (`true` by default when `$secret` is a Base32 string; pass `false` for raw bytes). `verifyCode()` and `getProvisioningUri()` accept the same `base32Input` parameter.
@@ -40,12 +48,12 @@ $uri = $totp->getProvisioningUri(
     issuer: 'Example App',
 );
 
-$svg = $totp->getQRCode(provisioningUri: $uri);
+$svg = $totp->renderQrSvg(provisioningUri: $uri);
 ```
 
 ## Main components
 
-- `ZanTotp`: Generates secrets (`generateSecret()`), creates and verifies codes (`generateCode()` and `verifyCode()`), builds provisioning URIs (`getProvisioningUri()`), and renders enrollment QR codes (`getQRCode()`).
+- `ZanTotp`: Generates secrets (`generateSecret()`), creates and verifies codes (`generateCode()` and `verifyCode()`), builds provisioning URIs (`getProvisioningUri()`), and renders enrollment QR codes (`renderQrSvg()`).
 - `_enum\TotpAlgorithm`: Enum selecting SHA-1, SHA-256, or SHA-512.
 
 ## Security, contributing, and license

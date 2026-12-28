@@ -13,18 +13,15 @@
   "require": {
     "php": ">=8.5",
     "ext-hash": "*",
-    "zanhosting/zanqr": "^0.1"
+    "zanhosting/zanqr": "self.version"
   },
   "autoload": {
     "psr-4": {
       "ZanHosting\\ZanTotp\\": ""
     }
   },
-  "extra": {
-    "branch-alias": {
-      "dev-main": "0.1.x-dev"
-    }
-  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
   "config": {
     "sort-packages": true
   }

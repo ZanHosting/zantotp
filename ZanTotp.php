@@ -58,12 +58,12 @@ final class ZanTotp
      *
      * @param TotpAlgorithm $algorithm Default is the now widely supported
      *     SHA-256.
-     * @param int $codeLen This default is plenty secure with rate limiting.
+     * @param int $codeLength This default is plenty secure with rate limiting.
      * @param int $timeStep This is the recommended default by RFC 6238.
      */
     public function __construct(
         private TotpAlgorithm $algorithm = TotpAlgorithm::SHA256,
-        private int $codeLen = 6,
+        private int $codeLength = 6,
         private int $timeStep = 30,
     ) {
         if ($this->timeStep < 1) {
@@ -77,7 +77,7 @@ final class ZanTotp
     /**
      * Generate a random secret.
      *
-     * @param positive-int $length Number of bytes before encoding. Longer lengths are
+     * @param positive-int $lengthBytes Number of bytes before encoding. Longer lengths are
      * now widely supported, so 32 bytes are being used as default.
      * @param bool $base32Output Output secret as a Base32-encoded string to
      * be entered into authenticator systems.
@@ -86,10 +86,10 @@ final class ZanTotp
      * @throws RandomException
      */
     public function generateSecret(
-        int $length = 32,
+        int $lengthBytes = 32,
         bool $base32Output = true,
     ): string {
-        $bytes = random_bytes($length);
+        $bytes = random_bytes($lengthBytes);
 
         if ($base32Output) {
             return self::base32Encode($bytes);
@@ -166,7 +166,7 @@ final class ZanTotp
 
         // Reduce the 31-bit integer to the desired number of digits using modulo 10^CODE_LENGTH
         // This is what turns the large integer into a short numeric OTP code.
-        $code = $truncated % (10 ** $this->codeLen);
+        $code = $truncated % (10 ** $this->codeLength);
 
         // Left-pad the code with zeros so it always has exactly CODE_LENGTH digits
         // e.g., "123" becomes "000123" for a 6-digit code.
@@ -178,7 +178,7 @@ final class ZanTotp
      *
      * @param int|string $code 6-digit code to verify
      * @param string $secret
-     * @param int $tolerance Number of time steps to check before/after
+     * @param int $toleranceSteps Number of time steps to check before/after
      * @param bool $base32Input Input raw bytes if set to false.
      *
      * @return bool True if code is valid
@@ -186,10 +186,10 @@ final class ZanTotp
     public function verifyCode(
         int|string $code,
         #[SensitiveParameter] string $secret,
-        int $tolerance = 1,
+        int $toleranceSteps = 1,
         bool $base32Input = true,
     ): bool {
-        if ($tolerance < 0 || $tolerance > 10) {
+        if ($toleranceSteps < 0 || $toleranceSteps > 10) {
             throw new InvalidArgumentException(
                 message: 'The TOTP tolerance must be between 0 and 10 time steps.',
             );
@@ -206,7 +206,7 @@ final class ZanTotp
         $matched = hash_equals(known_string: $current, user_string: $code);
 
         // Check past and future time windows without short-circuiting
-        for ($i = 1; $i <= $tolerance; $i++) {
+        for ($i = 1; $i <= $toleranceSteps; $i++) {
             $past = $this->generateCode(
                 $secret,
                 $now - ($i * $this->timeStep),
@@ -250,7 +250,7 @@ final class ZanTotp
                 'secret' => $secret,
                 'issuer' => $issuer,
                 'algorithm' => $this->algorithm->value,
-                'digits' => $this->codeLen,
+                'digits' => $this->codeLength,
                 'period' => $this->timeStep,
             ],
         );
@@ -268,16 +268,16 @@ final class ZanTotp
      *
      * @return string SVG markup using currentColor circular modules
      */
-    public function getQRCode(string $provisioningUri): string
+    public function renderQrSvg(string $provisioningUri): string
     {
         return new ZanQR()->renderSvg(
             $provisioningUri,
             new QrOptions(
                 eccLevel: QrEccLevel::L,
-                moduleStyle: QrModuleStyle::Circular,
+                moduleStyle: QrModuleStyle::CIRCULAR,
                 circleRadius: 0.4,
-                dark: 'currentColor',
-                light: 'transparent',
+                darkColor: 'currentColor',
+                lightColor: 'transparent',
             ),
         );
     }
@@ -287,7 +287,7 @@ final class ZanTotp
         if (is_string($code)) {
             return $code;
         }
-        return sprintf('%0' . $this->codeLen . 'd', $code);
+        return sprintf('%0' . $this->codeLength . 'd', $code);
     }
 
     /**
