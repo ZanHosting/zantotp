@@ -39,6 +39,8 @@ $valid = $totp->verifyCode(code: $code, secret: $secret, toleranceSteps: 1);
 
 `generateCode()` also accepts an optional `timestamp` (a Unix timestamp in seconds, defaulting to the current time) so you can check a code at a specific moment, and `base32Input` (`true` by default when `$secret` is a Base32 string; pass `false` for raw bytes). `verifyCode()` and `getProvisioningUri()` accept the same `base32Input` parameter.
 
+`verifyCode()` keeps no record of the codes it accepts, so the same code passes again until its time is over. Your application must reject a code that was already used: for example, remember each accepted code for that user, and reject it for as long as `verifyCode()` would accept it. Limit the number of wrong codes per user as well, because a six-digit code can be guessed with enough tries.
+
 ### Building a provisioning URI and QR code
 
 ```php
