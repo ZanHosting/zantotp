@@ -246,13 +246,14 @@ final class ZanTotp
         }
 
         $params = http_build_query(
-            [
+            data: [
                 'secret' => $secret,
                 'issuer' => $issuer,
                 'algorithm' => $this->algorithm->value,
                 'digits' => $this->codeLength,
                 'period' => $this->timeStep,
             ],
+            arg_separator: '&',
         );
 
         $label = rawurlencode($issuer) . ':' . rawurlencode($accountName);
